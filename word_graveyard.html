@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Graveyard — Lifestyle &amp; Daily Habits</title>
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --bg-panel: #eae6dd;
+      --card: #fcfbf8;
+      --ink: #232933;
+      --muted: #586270;
+      --accent: #3d5a6c;
+      --accent-dark: #2a404e;
+      --accent-soft: #e3ecf1;
+      --sage: #3f6a58;
+      --sage-dark: #2c4e40;
+      --sage-soft: #e2eee8;
+      --amber: #9e6b24;
+      --amber-soft: #f9efde;
+      --rose: #99433d;
+      --rose-soft: #f9e8e6;
+      --border: #d2ccc0;
+      --stone-fill: #c7cbd0;
+      --stone-rim: #525b66;
+      --shadow: 0 10px 26px rgba(35, 41, 51, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(61, 90, 108, 0.09), transparent 38%),
+        radial-gradient(circle at 90% 92%, rgba(158, 107, 36, 0.08), transparent 40%),
+        var(--bg);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 16px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header & HUD */
+    .topbar {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .pill strong {
+      color: var(--accent-dark);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    /* Mystery Graveyard Strip */
+    .graveyard-strip {
+      background: linear-gradient(180deg, rgba(61, 90, 108, 0.08) 0%, rgba(61, 90, 108, 0.16) 100%);
+      border: 2px solid #c3cbd1;
+      border-radius: var(--radius);
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .graveyard-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+    }
+
+    .stone-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.18s ease;
+    }
+
+    .stone-slot.burying {
+      animation: sinkReveal 0.48s ease;
+    }
+
+    .stone-svg {
+      width: 100%;
+      max-width: 124px;
+      height: 68px;
+      display: block;
+    }
+
+    /* Main Interactive Stage */
+    .stage {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--muted);
+    }
+
+    .step-badge.active {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #fff;
+    }
+
+    .step-badge.done {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    .shortcut-note {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--accent), var(--sage));
+      border-radius: 999px;
+      transition: width 0.28s ease;
+    }
+
+    /* Uniform plain-typography sentence area (ZERO pre-highlights in Step 1) */
+    .sentence-box {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 20px;
+      text-align: center;
+      font-size: clamp(1.28rem, 2.5vw, 1.72rem);
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .word-token {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      margin: 0;
+      padding: 2px 3px;
+      font: inherit;
+      color: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-block;
+      transition: background-color 0.12s ease, transform 0.12s ease;
+    }
+
+    .word-token:hover:not(:disabled) {
+      background: rgba(61, 90, 108, 0.09);
+    }
+
+    .word-token:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .word-token:disabled {
+      cursor: default;
+    }
+
+    .word-token.miss-shake {
+      animation: wordShake 0.36s ease;
+      background: var(--rose-soft);
+    }
+
+    .word-token.sinking {
+      animation: wordSink 0.42s ease forwards;
+      background: var(--amber-soft);
+      color: var(--rose);
+      text-decoration: line-through;
+    }
+
+    .buried-slot {
+      display: inline-block;
+      padding: 2px 11px;
+      margin: 0 3px;
+      border-radius: 10px;
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 2px dashed var(--rose);
+      text-decoration: line-through;
+      font-weight: 700;
+    }
+
+    .buried-slot.upgraded {
+      background: var(--sage-soft);
+      color: var(--sage-dark);
+      border: 2px solid var(--sage);
+      text-decoration: none;
+      animation: popIn 0.24s ease;
+    }
+
+    /* Step 2 Options Grid */
+    .options-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .options-wrap.open {
+      display: flex;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .options-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-shell {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 0 rgba(210, 204, 192, 0.72);
+      transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .option-shell:hover:not(.locked) {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .option-shell.correct {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+      box-shadow: 0 4px 0 rgba(63, 106, 88, 0.34);
+    }
+
+    .option-shell.wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      box-shadow: 0 4px 0 rgba(153, 67, 61, 0.25);
+    }
+
+    .option-shell.dimmed {
+      opacity: 0.6;
+    }
+
+    .option-pick {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      width: 100%;
+      padding: 6px 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .option-pick:disabled {
+      cursor: default;
+    }
+
+    .option-key {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px 8px;
+    }
+
+    .cue-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cue-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cue-btn:hover {
+      background: var(--bg-panel);
+      color: var(--ink);
+    }
+
+    .cue-text {
+      display: none;
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .cue-text.visible {
+      display: block;
+      animation: fadeSlide 0.16s ease;
+    }
+
+    /* Feedback Box */
+    .feedback {
+      border-radius: 16px;
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback.show {
+      display: flex;
+      animation: fadeSlide 0.18s ease;
+    }
+
+    .feedback.info {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .feedback.warn {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+
+    .feedback.good {
+      background: var(--sage-soft);
+      border-color: var(--sage);
+    }
+
+    .feedback-title {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .feedback-body {
+      margin: 0;
+      font-size: 0.92rem;
+    }
+
+    .feedback-line {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    /* Bottom Action Row outside the board */
+    .action-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: 2px solid var(--accent-dark);
+      background: linear-gradient(180deg, #4b6d82 0%, var(--accent) 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px 26px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--accent-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--accent-dark);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Summary View */
+    .summary {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary.show {
+      display: flex;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    .score-banner {
+      background: linear-gradient(135deg, var(--accent-soft), var(--sage-soft));
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .score-banner h2 {
+      margin: 0 0 6px;
+      font-size: 1.48rem;
+    }
+
+    .score-banner p {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .summary-list {
+      margin: 0;
+      padding: 16px;
+      list-style: none;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-list li {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.95rem;
+    }
+
+    .buried-chip {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--rose);
+      background: var(--rose-soft);
+      border-radius: 999px;
+      padding: 2px 9px;
+      text-decoration: line-through;
+    }
+
+    .copy-status {
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--sage-dark);
+      min-height: 1.2em;
+    }
+
+    @keyframes wordShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      55% { transform: translateX(4px); }
+      80% { transform: translateX(-2px); }
+    }
+
+    @keyframes wordSink {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(10px) scale(0.92); opacity: 0.35; }
+    }
+
+    @keyframes sinkReveal {
+      0% { transform: translateY(-6px) scale(0.95); }
+      60% { transform: translateY(2px) scale(1.03); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Top classroom bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M5 20V11a7 7 0 0 1 14 0v9" fill="#c7cbd0" stroke="#2a404e" stroke-width="2" />
+            <path d="M3 20h18" stroke="#2a404e" stroke-width="2.2" stroke-linecap="round" />
+            <text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#2a404e">?</text>
+          </svg>
+        </div>
+        <div>
+          <h1>Word Graveyard</h1>
+          <p>Lifestyle &amp; Daily Habits &middot; CCSS.L.4.3.A</p>
+        </div>
+      </div>
+
+      <div class="hud">
+        <span class="pill" id="progressPill">Round <strong>1 / 10</strong></span>
+        <span class="pill" id="scorePill">Score <strong>0</strong></span>
+        <span class="pill" id="spotAccPill">Spot 1st-try <strong>0 / 0</strong></span>
+        <span class="pill" id="streakPill">Streak <strong>0</strong></span>
+        <button type="button" class="ctrl-btn" id="soundToggle" aria-pressed="false">Sound: On</button>
+      </div>
+    </header>
+
+    <!-- Mystery Graveyard Strip -->
+    <section class="graveyard-strip" aria-label="Mystery tombstones">
+      <div class="graveyard-header">
+        <span>Mystery Graveyard &mdash; stones stay blank until Minh spots each weak word or phrase</span>
+        <span id="revealedCount">0 / 10 buried</span>
+      </div>
+      <div class="stones-grid" id="stonesGrid"></div>
+    </section>
+
+    <!-- Main 2-step Stage -->
+    <section class="stage" id="quizStage" aria-live="polite">
+      <div class="step-bar">
+        <div class="step-badges">
+          <span class="step-badge active" id="step1Badge">Step 1: Spot &amp; Bury</span>
+          <span class="step-badge" id="step2Badge">Step 2: Upgrade</span>
+        </div>
+        <span class="shortcut-note" id="shortcutNote">Click any word inside the weak word or phrase</span>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <!-- Completely uniform plain typography in Step 1 -->
+      <div class="sentence-box" id="sentenceBox"></div>
+
+      <!-- Step 2 Replacement Choices -->
+      <div class="options-wrap" id="optionsWrap">
+        <div class="options-label">Choose the sharper, more precise upgrade for the buried phrase:</div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <!-- Contextual feedback -->
+      <div class="feedback" id="feedbackBox" role="status">
+        <span class="feedback-title" id="feedbackTitle"></span>
+        <p class="feedback-body" id="feedbackBody"></p>
+        <div class="feedback-line" id="feedbackLine" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Action Row outside the game stage -->
+    <div class="action-row" id="quizActions">
+      <button type="button" class="primary-btn" id="nextBtn" disabled>Next Sentence &rarr;</button>
+    </div>
+
+    <!-- End Summary Screen -->
+    <section class="stage summary" id="summaryScreen" aria-label="Session summary">
+      <div class="score-banner">
+        <h2 id="finalHeadline">Summary</h2>
+        <p id="finalSub"></p>
+      </div>
+
+      <ul class="summary-list" id="summaryList"></ul>
+
+      <div class="action-row">
+        <button type="button" class="primary-btn" id="copyBtn">Copy All 10 Upgraded Sentences</button>
+        <button type="button" class="ctrl-btn" id="playAgainBtn" style="padding: 12px 20px; font-size: 0.94rem;">Play Again</button>
+      </div>
+      <div class="copy-status" id="copyStatus" role="status"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 10 blank tombstones, revealed one by one as Minh buries each target phrase */
+      const STONE_KEYS = [
+        "very hot",
+        "put off",
+        "really good",
+        "bad",
+        "walked slowly",
+        "make sure",
+        "very tired",
+        "had a big argument",
+        "hard to understand",
+        "looked quickly"
+      ];
+
+      /* Exact 10 unique sentences and span targets */
+      const ITEMS = [
+        {
+          stoneKey: "very hot",
+          tokens: ["The", "soup", "was", "very", "hot,", "so", "I", "waited", "before", "taking", "a", "bite."],
+          targetIndices: [3, 4],
+          targetText: "very hot",
+          spotHint: "Look for the two-word temperature phrase right after \"was\".",
+          answer: "boiling",
+          why: "boiling = hot enough to bubble or burn your tongue.",
+          options: [
+            { word: "boiling", cue: "hot enough to bubble or burn your tongue" },
+            { word: "warm", cue: "pleasantly heated, ready to eat right away" },
+            { word: "spicy", cue: "having a hot chili or pepper flavor" },
+            { word: "chilly", cue: "uncomfortably cool or cold" }
+          ]
+        },
+        {
+          stoneKey: "put off",
+          tokens: ["We", "need", "to", "put", "off", "the", "launch", "until", "next", "Friday."],
+          targetIndices: [3, 4],
+          targetText: "put off",
+          spotHint: "Look for the two-word phrasal verb right after \"need to\".",
+          answer: "postpone",
+          why: "postpone = move an event to a later date.",
+          options: [
+            { word: "postpone", cue: "move an event to a later date" },
+            { word: "cancel", cue: "call off an event completely" },
+            { word: "start", cue: "begin an event or task" },
+            { word: "forget", cue: "fail to remember something" }
+          ]
+        },
+        {
+          stoneKey: "really good",
+          tokens: ["She", "gave", "a", "really", "good", "presentation", "to", "the", "whole", "team."],
+          targetIndices: [3, 4],
+          targetText: "really good",
+          spotHint: "Look for the two-word praise phrase before \"presentation\".",
+          answer: "compelling",
+          why: "compelling = so clear and engaging that it holds everyone's attention.",
+          options: [
+            { word: "compelling", cue: "clear, engaging, and convincing" },
+            { word: "boring", cue: "dull and hard to stay interested in" },
+            { word: "short", cue: "lasting only a brief time" },
+            { word: "quiet", cue: "making very little sound" }
+          ]
+        },
+        {
+          stoneKey: "bad",
+          tokens: ["The", "traffic", "was", "bad,", "and", "I", "arrived", "late."],
+          targetIndices: [3],
+          targetText: "bad",
+          spotHint: "Look for the single vague adjective right after \"was\".",
+          answer: "heavy",
+          why: "heavy = packed with slow-moving cars.",
+          options: [
+            { word: "heavy", cue: "packed with slow-moving cars" },
+            { word: "light", cue: "having only a few cars on the road" },
+            { word: "empty", cue: "having no vehicles on the road" },
+            { word: "quiet", cue: "calm with almost no street noise" }
+          ]
+        },
+        {
+          stoneKey: "walked slowly",
+          tokens: ["He", "walked", "slowly", "down", "the", "quiet", "street", "after", "midnight."],
+          targetIndices: [1, 2],
+          targetText: "walked slowly",
+          spotHint: "Look for the verb + adverb pair right after \"He\".",
+          answer: "strolled",
+          why: "strolled = walked in a relaxed, unhurried way.",
+          options: [
+            { word: "strolled", cue: "walked in a relaxed, unhurried way" },
+            { word: "sprinted", cue: "ran at full speed for a short distance" },
+            { word: "jumped", cue: "pushed off the ground into the air" },
+            { word: "climbed", cue: "moved upward using hands or feet" }
+          ]
+        },
+        {
+          stoneKey: "make sure",
+          tokens: ["Please", "make", "sure", "everyone", "gets", "a", "copy", "of", "the", "schedule."],
+          targetIndices: [1, 2],
+          targetText: "make sure",
+          spotHint: "Look for the two-word phrase right after \"Please\".",
+          answer: "ensure",
+          why: "ensure = check carefully so something definitely happens.",
+          options: [
+            { word: "ensure", cue: "check carefully so it definitely happens" },
+            { word: "guess", cue: "suppose an answer without checking" },
+            { word: "ignore", cue: "pay no attention on purpose" },
+            { word: "hide", cue: "keep something out of sight" }
+          ]
+        },
+        {
+          stoneKey: "very tired",
+          tokens: ["I", "am", "very", "tired", "after", "working", "all", "weekend."],
+          targetIndices: [2, 3],
+          targetText: "very tired",
+          spotHint: "Look for the two-word energy phrase right after \"I am\".",
+          answer: "exhausted",
+          why: "exhausted = completely out of energy.",
+          options: [
+            { word: "exhausted", cue: "completely out of energy" },
+            { word: "awake", cue: "not sleeping" },
+            { word: "rested", cue: "refreshed after getting enough sleep" },
+            { word: "eager", cue: "excited and ready to begin" }
+          ]
+        },
+        {
+          stoneKey: "had a big argument",
+          tokens: ["They", "had", "a", "big", "argument", "about", "the", "budget."],
+          targetIndices: [1, 2, 3, 4],
+          targetText: "had a big argument",
+          spotHint: "Look for the four-word conflict phrase right after \"They\".",
+          answer: "clashed",
+          why: "clashed = argued sharply over a disagreement.",
+          options: [
+            { word: "clashed", cue: "argued sharply over a disagreement" },
+            { word: "agreed", cue: "shared the same opinion" },
+            { word: "joked", cue: "said funny things to make people laugh" },
+            { word: "whispered", cue: "spoke very softly under the breath" }
+          ]
+        },
+        {
+          stoneKey: "hard to understand",
+          tokens: ["The", "instructions", "were", "hard", "to", "understand,", "so", "I", "had", "to", "read", "them", "twice."],
+          targetIndices: [3, 4, 5],
+          targetText: "hard to understand",
+          spotHint: "Look for the three-word clarity phrase right after \"were\".",
+          answer: "confusing",
+          why: "confusing = unclear and easy to misread.",
+          options: [
+            { word: "confusing", cue: "unclear and easy to misread" },
+            { word: "simple", cue: "easy to follow with few steps" },
+            { word: "familiar", cue: "already known from earlier experience" },
+            { word: "neat", cue: "tidy and arranged in good order" }
+          ]
+        },
+        {
+          stoneKey: "looked quickly",
+          tokens: ["She", "looked", "quickly", "at", "her", "watch", "and", "realized", "she", "was", "late."],
+          targetIndices: [1, 2],
+          targetText: "looked quickly",
+          spotHint: "Look for the verb + adverb pair right after \"She\".",
+          answer: "glanced",
+          why: "glanced = took a brief, fast look.",
+          options: [
+            { word: "glanced", cue: "took a brief, fast look" },
+            { word: "stared", cue: "looked steadily for a long time" },
+            { word: "slept", cue: "rested with closed eyes" },
+            { word: "pointed", cue: "directed a finger toward something" }
+          ]
+        }
+      ];
+
+      let roundIndex = 0;
+      let phase = "spot"; // "spot" | "upgrade" | "done"
+      let score = 0;
+      let streak = 0;
+      let spotFirstTryHits = 0;
+      let spotAttemptsDone = 0;
+      let spotMissedThisRound = false;
+      let upgradeMissedThisRound = false;
+      let muted = false;
+      let audioCtx = null;
+      const revealedStones = new Set();
+
+      /* DOM references */
+      const progressPill = document.getElementById("progressPill");
+      const scorePill = document.getElementById("scorePill");
+      const spotAccPill = document.getElementById("spotAccPill");
+      const streakPill = document.getElementById("streakPill");
+      const soundToggle = document.getElementById("soundToggle");
+      const stonesGrid = document.getElementById("stonesGrid");
+      const revealedCount = document.getElementById("revealedCount");
+      const step1Badge = document.getElementById("step1Badge");
+      const step2Badge = document.getElementById("step2Badge");
+      const shortcutNote = document.getElementById("shortcutNote");
+      const progressFill = document.getElementById("progressFill");
+      const sentenceBox = document.getElementById("sentenceBox");
+      const optionsWrap = document.getElementById("optionsWrap");
+      const optionsGrid = document.getElementById("optionsGrid");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const feedbackTitle = document.getElementById("feedbackTitle");
+      const feedbackBody = document.getElementById("feedbackBody");
+      const feedbackLine = document.getElementById("feedbackLine");
+      const nextBtn = document.getElementById("nextBtn");
+      const quizStage = document.getElementById("quizStage");
+      const quizActions = document.getElementById("quizActions");
+      const summaryScreen = document.getElementById("summaryScreen");
+      const finalHeadline = document.getElementById("finalHeadline");
+      const finalSub = document.getElementById("finalSub");
+      const summaryList = document.getElementById("summaryList");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyStatus = document.getElementById("copyStatus");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+
+      function playTone(kind) {
+        if (muted) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (kind === "bury") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(210, now + 0.16);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.22);
+          } else if (kind === "chime") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            gain.gain.setValueAtTime(0.13, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.linearRampToValueAtTime(112, now + 0.14);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          }
+        } catch (_err) {
+          /* Ignore audio errors when autoplay is restricted */
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function splitTrailingPunct(token) {
+        const match = token.match(/^([A-Za-z]+)([^A-Za-z]*)$/);
+        if (!match) return { word: token, punct: "" };
+        return { word: match[1], punct: match[2] };
+      }
+
+      function buildUpgradedSentence(item) {
+        const out = [];
+        const firstIdx = item.targetIndices[0];
+        const lastIdx = item.targetIndices[item.targetIndices.length - 1];
+        for (let i = 0; i < item.tokens.length; i++) {
+          if (i === firstIdx) {
+            const endPunct = splitTrailingPunct(item.tokens[lastIdx]).punct;
+            out.push(item.answer + endPunct);
+            i = lastIdx;
+          } else {
+            out.push(item.tokens[i]);
+          }
+        }
+        return out.join(" ");
+      }
+
+      function renderTombstones(justRevealedKey) {
+        stonesGrid.innerHTML = "";
+        revealedCount.textContent = revealedStones.size + " / " + STONE_KEYS.length + " buried";
+
+        STONE_KEYS.forEach(function (key) {
+          const isRevealed = revealedStones.has(key);
+          const slot = document.createElement("div");
+          slot.className = "stone-slot" + (key === justRevealedKey ? " burying" : "");
+
+          const label = isRevealed ? key : "???";
+          const fill = isRevealed ? "#c7cbd0" : "#dde0e3";
+          const textColor = isRevealed ? "#99433d" : "#586270";
+          const deco = isRevealed ? ' text-decoration="line-through"' : "";
+          const fontSize = key.length > 14 ? "8.8" : key.length > 10 ? "10.2" : key.length > 7 ? "11.8" : "13.5";
+
+          slot.innerHTML =
+            '<svg class="stone-svg" viewBox="0 0 124 72" role="img" aria-label="' +
+            (isRevealed ? "Buried word: " + key : "Unrevealed tombstone") + '">' +
+            '<path d="M14 63V33C14 14 34 5 62 5s48 9 48 28v30H14z" fill="' + fill + '" stroke="#525b66" stroke-width="2.6" />' +
+            '<path d="M21 59V34C21 19 38 11 62 11s41 8 41 23v25" fill="none" stroke="#f5f6f7" stroke-width="1.8" />' +
+            '<text x="62" y="28" text-anchor="middle" font-size="9.5" font-weight="800" fill="#525b66">' +
+            (isRevealed ? "BURIED" : "MYSTERY") + '</text>' +
+            '<text x="62" y="47" text-anchor="middle" font-size="' + fontSize + '" font-weight="800" fill="' + textColor + '"' + deco + '>' +
+            label + '</text>' +
+            '<rect x="6" y="60" width="112" height="8" rx="4" fill="#3d5a6c" />' +
+            '</svg>';
+
+          stonesGrid.appendChild(slot);
+        });
+      }
+
+      function updateHud() {
+        const shown = Math.min(roundIndex + 1, ITEMS.length);
+        progressPill.innerHTML = "Round <strong>" + shown + " / " + ITEMS.length + "</strong>";
+        scorePill.innerHTML = "Score <strong>" + score + "</strong>";
+        spotAccPill.innerHTML = "Spot 1st-try <strong>" + spotFirstTryHits + " / " + spotAttemptsDone + "</strong>";
+        streakPill.innerHTML = "Streak <strong>" + streak + "</strong>";
+        progressFill.style.width = ((shown / ITEMS.length) * 100) + "%";
+      }
+
+      function setFeedback(kind, title, body, lineText) {
+        feedbackBox.className = "feedback show " + kind;
+        feedbackTitle.textContent = title;
+        feedbackBody.textContent = body;
+        if (lineText) {
+          feedbackLine.style.display = "block";
+          feedbackLine.textContent = lineText;
+        } else {
+          feedbackLine.style.display = "none";
+          feedbackLine.textContent = "";
+        }
+      }
+
+      function renderRound() {
+        const item = ITEMS[roundIndex];
+        phase = "spot";
+        spotMissedThisRound = false;
+        upgradeMissedThisRound = false;
+        nextBtn.disabled = true;
+        nextBtn.textContent = roundIndex === ITEMS.length - 1 ? "See Summary \u2192" : "Next Sentence \u2192";
+
+        step1Badge.className = "step-badge active";
+        step2Badge.className = "step-badge";
+        shortcutNote.textContent = "Step 1: Click any word inside the weak word or phrase";
+        optionsWrap.classList.remove("open");
+        feedbackBox.className = "feedback";
+
+        /* Render every token in completely plain, uniform typography */
+        sentenceBox.innerHTML = "";
+        item.tokens.forEach(function (token, idx) {
+          const parts = splitTrailingPunct(token);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "word-token";
+          btn.textContent = parts.word;
+          btn.dataset.index = String(idx);
+          btn.addEventListener("click", function () {
+            handleSpotClick(idx, btn);
+          });
+          sentenceBox.appendChild(btn);
+
+          if (parts.punct) {
+            sentenceBox.appendChild(document.createTextNode(parts.punct));
+          }
+          if (idx < item.tokens.length - 1) {
+            sentenceBox.appendChild(document.createTextNode(" "));
+          }
+        });
+
+        updateHud();
+      }
+
+      function handleSpotClick(tokenIdx, btnEl) {
+        if (phase !== "spot") return;
+        const item = ITEMS[roundIndex];
+
+        if (item.targetIndices.indexOf(tokenIdx) !== -1) {
+          phase = "upgrade";
+          spotAttemptsDone += 1;
+          if (!spotMissedThisRound) {
+            spotFirstTryHits += 1;
+          }
+          playTone("bury");
+
+          const allBtns = sentenceBox.querySelectorAll(".word-token");
+          allBtns.forEach(function (b) {
+            b.disabled = true;
+            if (item.targetIndices.indexOf(Number(b.dataset.index)) !== -1) {
+              b.classList.add("sinking");
+            }
+          });
+
+          revealedStones.add(item.stoneKey);
+          renderTombstones(item.stoneKey);
+          updateHud();
+
+          setTimeout(function () {
+            enterUpgradeStep(item);
+          }, 340);
+        } else {
+          spotMissedThisRound = true;
+          playTone("thud");
+          btnEl.classList.remove("miss-shake");
+          void btnEl.offsetWidth;
+          btnEl.classList.add("miss-shake");
+          setFeedback("warn", "Keep scanning", item.spotHint, "");
+        }
+      }
+
+      function enterUpgradeStep(item) {
+        step1Badge.className = "step-badge done";
+        step2Badge.className = "step-badge active";
+        shortcutNote.textContent = "Step 2: Keys 1\u20134 to upgrade \u00b7 Enter for Next";
+
+        sentenceBox.innerHTML = "";
+        const firstIdx = item.targetIndices[0];
+        const lastIdx = item.targetIndices[item.targetIndices.length - 1];
+
+        for (let i = 0; i < item.tokens.length; i++) {
+          if (i === firstIdx) {
+            const slot = document.createElement("span");
+            slot.className = "buried-slot";
+            slot.id = "activeBuriedSlot";
+            slot.textContent = item.targetText;
+            sentenceBox.appendChild(slot);
+
+            const endPunct = splitTrailingPunct(item.tokens[lastIdx]).punct;
+            if (endPunct) {
+              sentenceBox.appendChild(document.createTextNode(endPunct));
+            }
+            if (lastIdx < item.tokens.length - 1) {
+              sentenceBox.appendChild(document.createTextNode(" "));
+            }
+            i = lastIdx;
+          } else {
+            sentenceBox.appendChild(document.createTextNode(item.tokens[i]));
+            if (i < item.tokens.length - 1) {
+              sentenceBox.appendChild(document.createTextNode(" "));
+            }
+          }
+        }
+
+        setFeedback(
+          "info",
+          "Buried \"" + item.targetText + "\"!",
+          "Now pick the clearer, more vivid verb that fits this habit.",
+          ""
+        );
+
+        optionsGrid.innerHTML = "";
+        const shuffled = shuffle(item.options);
+        shuffled.forEach(function (opt, idx) {
+          const shell = document.createElement("div");
+          shell.className = "option-shell";
+
+          const pickBtn = document.createElement("button");
+          pickBtn.type = "button";
+          pickBtn.className = "option-pick";
+          pickBtn.innerHTML =
+            "<span>" + opt.word + "</span>" +
+            '<span class="option-key">' + (idx + 1) + "</span>";
+          pickBtn.addEventListener("click", function () {
+            handleUpgradeChoice(opt, shell, pickBtn);
+          });
+
+          const cueRow = document.createElement("div");
+          cueRow.className = "cue-row";
+
+          const cueBtn = document.createElement("button");
+          cueBtn.type = "button";
+          cueBtn.className = "cue-btn";
+          cueBtn.textContent = "Show cue";
+          cueBtn.setAttribute("aria-expanded", "false");
+
+          const cueText = document.createElement("div");
+          cueText.className = "cue-text";
+          cueText.textContent = opt.word + " = " + opt.cue;
+
+          cueBtn.addEventListener("click", function () {
+            const isOpen = cueText.classList.toggle("visible");
+            cueBtn.textContent = isOpen ? "Hide cue" : "Show cue";
+            cueBtn.setAttribute("aria-expanded", String(isOpen));
+          });
+
+          cueRow.appendChild(cueBtn);
+          shell.appendChild(pickBtn);
+          shell.appendChild(cueRow);
+          shell.appendChild(cueText);
+          optionsGrid.appendChild(shell);
+        });
+
+        optionsWrap.classList.add("open");
+      }
+
+      function handleUpgradeChoice(opt, shell, pickBtn) {
+        if (phase !== "upgrade") return;
+        const item = ITEMS[roundIndex];
+
+        if (opt.word === item.answer) {
+          phase = "done";
+          if (!upgradeMissedThisRound) {
+            score += 1;
+            streak += 1;
+          }
+          playTone("chime");
+
+          shell.classList.add("correct");
+          optionsGrid.querySelectorAll(".option-shell").forEach(function (el) {
+            el.classList.add("locked");
+            if (el !== shell) el.classList.add("dimmed");
+            const b = el.querySelector(".option-pick");
+            if (b) b.disabled = true;
+          });
+
+          const activeSlot = document.getElementById("activeBuriedSlot");
+          if (activeSlot) {
+            activeSlot.textContent = item.answer;
+            activeSlot.classList.add("upgraded");
+          }
+
+          step2Badge.className = "step-badge done";
+          setFeedback(
+            "good",
+            upgradeMissedThisRound ? "Upgraded!" : "Sharp choice! +1",
+            item.why,
+            buildUpgradedSentence(item)
+          );
+          nextBtn.disabled = false;
+          updateHud();
+        } else {
+          upgradeMissedThisRound = true;
+          streak = 0;
+          playTone("thud");
+          shell.classList.add("wrong");
+          pickBtn.disabled = true;
+          setFeedback(
+            "warn",
+            "Not quite — try another option",
+            "\"" + opt.word + "\" means " + opt.cue + ". Toggle \"Show cue\" on any card to compare.",
+            ""
+          );
+          updateHud();
+        }
+      }
+
+      function showSummary() {
+        quizStage.style.display = "none";
+        quizActions.style.display = "none";
+        summaryScreen.classList.add("show");
+        copyStatus.textContent = "";
+
+        finalHeadline.textContent = "Upgrade Score: " + score + " / " + ITEMS.length;
+        finalSub.textContent =
+          "First-try spot accuracy: " + spotFirstTryHits + " / " + ITEMS.length +
+          " \u00b7 Buried stones unlocked: " + revealedStones.size + " / " + STONE_KEYS.length;
+
+        summaryList.innerHTML = "";
+        ITEMS.forEach(function (item, idx) {
+          const li = document.createElement("li");
+          const line = document.createElement("span");
+          line.textContent = (idx + 1) + ". " + buildUpgradedSentence(item);
+
+          const chip = document.createElement("span");
+          chip.className = "buried-chip";
+          chip.textContent = item.targetText;
+
+          li.appendChild(line);
+          li.appendChild(chip);
+          summaryList.appendChild(li);
+        });
+      }
+
+      function advance() {
+        if (phase !== "done") return;
+        if (roundIndex < ITEMS.length - 1) {
+          roundIndex += 1;
+          renderRound();
+        } else {
+          showSummary();
+        }
+      }
+
+      nextBtn.addEventListener("click", advance);
+
+      soundToggle.addEventListener("click", function () {
+        muted = !muted;
+        soundToggle.textContent = muted ? "Sound: Off" : "Sound: On";
+        soundToggle.setAttribute("aria-pressed", String(muted));
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (summaryScreen.classList.contains("show")) return;
+        if (e.key === "Enter" && !nextBtn.disabled) {
+          e.preventDefault();
+          advance();
+          return;
+        }
+        const num = Number(e.key);
+        if (phase === "upgrade" && num >= 1 && num <= 4) {
+          const shells = optionsGrid.querySelectorAll(".option-shell");
+          const target = shells[num - 1];
+          if (target) {
+            const btn = target.querySelector(".option-pick");
+            if (btn && !btn.disabled) btn.click();
+          }
+        }
+      });
+
+      copyBtn.addEventListener("click", function () {
+        const text = ITEMS.map(function (item, idx) {
+          return (idx + 1) + ". " + buildUpgradedSentence(item) + " (buried: " + item.targetText + ")";
+        }).join("\n");
+
+        const area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (_err) {
+          ok = false;
+        }
+        document.body.removeChild(area);
+        copyStatus.textContent = ok
+          ? "Copied all 10 upgraded sentences."
+          : "Select the list above and press Ctrl/Cmd + C.";
+      });
+
+      playAgainBtn.addEventListener("click", function () {
+        roundIndex = 0;
+        score = 0;
+        streak = 0;
+        spotFirstTryHits = 0;
+        spotAttemptsDone = 0;
+        revealedStones.clear();
+        summaryScreen.classList.remove("show");
+        quizStage.style.display = "flex";
+        quizActions.style.display = "flex";
+        renderTombstones("");
+        renderRound();
+      });
+
+      renderTombstones("");
+      renderRound();
+    })();
+  </script>
+</body>
+</html>
